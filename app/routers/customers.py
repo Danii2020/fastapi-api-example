@@ -1,4 +1,4 @@
-from ..models import Customer, CustomerCreate, CustomerUpdate
+from ..models import Customer, CustomerCreate, CustomerUpdate, PlanStatus, CustomerPlan, Plan
 from db import SessionDep
 from sqlmodel import select
 from fastapi import HTTPException, status, APIRouter
@@ -61,3 +61,37 @@ async def update_customer(
     session.commit()
     session.refresh(customer)
     return customer
+
+@router.post("/customers/{customer_id}/plans/{plan_id}")
+async def subscribe_customer_to_plan(customer_id: int, plan_id: int, session: SessionDep):
+    customer = session.get(Customer, customer_id)
+    plan = session.get(Plan, plan_id)
+
+    if not customer or not plan:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Customer or plan not found"
+        )
+
+    customer_plan = CustomerPlan(plan_id=plan.id, customer_id=customer.id) # type: ignore
+    session.add(customer_plan)
+    session.commit()
+    session.refresh(customer_plan)
+    return customer_plan
+
+@router.get("/customers/{customer_id}/plans")
+async def list_customer_plans(customer_id: int, session: SessionDep):
+    customer = session.get(Customer, customer_id)
+    if not customer:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Customer not found"
+        )
+    stmt = (
+        select(Plan)
+        .join(CustomerPlan)
+        .where(
+            CustomerPlan.customer_id == customer.id,
+            CustomerPlan.status == PlanStatus.ACTIVE
+        )
+    )
+    plans = session.exec(stmt).all()
+    return plans
