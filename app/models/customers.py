@@ -1,5 +1,5 @@
 from pydantic import EmailStr, field_validator
-from sqlmodel import Relationship, SQLModel, Field, Session, select
+from sqlmodel import Relationship, SQLModel, Field
 from .customer_plan import CustomerPlan
 from typing import TYPE_CHECKING, Optional
 from db import engine
@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 class CustomerBase(SQLModel):
     name: str = Field(default=None, min_length=2)
     email: EmailStr = Field(default=None, unique=True)
-    age: int = Field(default=None, min_length=5)
+    age: int = Field(default=None, ge=5)
     description: Optional[str] = Field(default=None)
 
     # @field_validator("email")
