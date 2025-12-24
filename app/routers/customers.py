@@ -7,7 +7,11 @@ from sqlalchemy.exc import IntegrityError
 router = APIRouter(tags=["customers"])
 
 
-@router.post("/customers", response_model=Customer)
+@router.post(
+    "/customers",
+    response_model=Customer,
+    status_code=status.HTTP_201_CREATED
+)
 async def create_customer(customer_data: CustomerCreate, session: SessionDep):
     customer = Customer.model_validate(customer_data.model_dump())
     try:
@@ -30,7 +34,7 @@ async def list_customers(session: SessionDep):
     return session.exec(select(Customer)).all()
 
 
-@router.get("/customer/{customer_id}")
+@router.get("/customers/{customer_id}")
 async def read_customer(customer_id: int, session: SessionDep):
     customer = session.get(Customer, customer_id)
     if not customer:
@@ -40,7 +44,7 @@ async def read_customer(customer_id: int, session: SessionDep):
     return customer
 
 
-@router.delete("/customer/{customer_id}")
+@router.delete("/customers/{customer_id}")
 async def delete_customer(customer_id: int, session: SessionDep):
     customer = session.get(Customer, customer_id)
     if not customer:
@@ -53,7 +57,7 @@ async def delete_customer(customer_id: int, session: SessionDep):
 
 
 @router.patch(
-    "/customer/{customer_id}",
+    "/customers/{customer_id}",
     response_model=Customer,
     status_code=status.HTTP_201_CREATED,
 )
